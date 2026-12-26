@@ -1,9 +1,9 @@
--- ZEC Library v2.0.1
+-- ZEC Library v2.0.2
 -- Full-featured Roblox Luau dashboard UI (Rayfield Gen2 / WindUI style).
 -- Load: local ZEC = loadstring(game:HttpGet("https://raw.githubusercontent.com/YOUR_USER/ZEC/main/ZEC.lua"))()
 
 local ZEC = {}
-ZEC.Version = "2.0.1"
+ZEC.Version = "2.0.2"
 print("[ZEC] Library v" .. ZEC.Version .. " loaded")
 
 local Players = game:GetService("Players")
@@ -14,13 +14,13 @@ local RunS = game:GetService("RunService")
 
 ZEC.Themes = {
 	Dark = {
-		Background = Color3.fromRGB(11, 11, 11), Card = Color3.fromRGB(20, 20, 20),
-		CardBorder = Color3.fromRGB(36, 36, 36), Divider = Color3.fromRGB(36, 36, 36),
-		Button = Color3.fromRGB(35, 35, 35), ButtonHover = Color3.fromRGB(48, 48, 48),
-		TabActive = Color3.fromRGB(30, 30, 30),
-		Track = Color3.fromRGB(50, 50, 50), ToggleOff = Color3.fromRGB(58, 58, 58),
-		Text = Color3.fromRGB(236, 236, 236), Muted = Color3.fromRGB(122, 122, 122),
-		Accent = Color3.fromRGB(245, 245, 245), OnText = Color3.fromRGB(15, 15, 15),
+		Background = Color3.fromRGB(11, 11, 11), Card = Color3.fromRGB(21, 21, 21),
+		CardBorder = Color3.fromRGB(38, 38, 38), Divider = Color3.fromRGB(38, 38, 38),
+		Button = Color3.fromRGB(36, 36, 36), ButtonHover = Color3.fromRGB(50, 50, 50),
+		TabActive = Color3.fromRGB(32, 32, 32),
+		Track = Color3.fromRGB(52, 52, 52), ToggleOff = Color3.fromRGB(60, 60, 60),
+		Text = Color3.fromRGB(242, 242, 242), Muted = Color3.fromRGB(138, 138, 138),
+		Accent = Color3.fromRGB(248, 248, 248), OnText = Color3.fromRGB(15, 15, 15),
 	},
 	Midnight = {
 		Background = Color3.fromRGB(10, 12, 18), Card = Color3.fromRGB(17, 20, 29),
@@ -756,7 +756,7 @@ function Window:SelectTab(tab)
 			if t.IconKind == "image" then t.IconLabel.ImageColor3 = active and self.Palette.Text or self.Palette.Muted
 			else t.IconLabel.TextColor3 = active and self.Palette.Text or self.Palette.Muted end
 		end
-		if t.Bar then t.Bar.BackgroundColor3 = active and self.Palette.Accent or self.Palette.CardBorder end
+		if t.Bar then t.Bar.Visible = active t.Bar.BackgroundColor3 = self.Palette.Accent end
 	end
 	self.ActiveTab = tab
 end
@@ -770,8 +770,8 @@ local function makeCard(win, parent, title, order)
 	local st = make("UIStroke", { Thickness = 1 }, card)
 	win:Bind(card, "BackgroundColor3", "Card")
 	win:Bind(st, "Color", "CardBorder")
-	make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, card)
-	make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, card)
+	make("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, card)
+	make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, card)
 	if title then
 		local t = make("TextLabel", {
 			Size = UDim2.new(1, 0, 0, 14), BackgroundTransparency = 1,
@@ -796,7 +796,7 @@ function Window:AddTab(opts)
 	}, self.TabList)
 	self:Bind(btn, "BackgroundColor3", "TabActive")
 	make("UICorner", { CornerRadius = UDim.new(0, 8) }, btn)
-	local bar = make("Frame", { Size = UDim2.fromOffset(3, 18), BackgroundColor3 = self.Palette.CardBorder, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0) }, btn)
+	local bar = make("Frame", { Size = UDim2.fromOffset(3, 18), BackgroundColor3 = self.Palette.Accent, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Visible = false }, btn)
 	self:Bind(bar, "BackgroundColor3", "Accent")
 	local kind, glyph = resolveIcon(self, opts.Icon)
 	local iconLabel
@@ -915,7 +915,7 @@ end
 function Section:AddToggle(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "Toggle"
-	local el = self:AddElement(flag, opts, true, 26)
+	local el = self:AddElement(flag, opts, true, 24)
 	if opts.Suffix then el.Label.Text = el.Name .. " " .. tostring(opts.Suffix) end
 	local sw = make("Frame", {
 		Size = UDim2.fromOffset(40, 22), AnchorPoint = Vector2.new(1, 0.5),
@@ -951,7 +951,7 @@ end
 function Section:AddSlider(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "Slider"
-	local el = self:AddElement(flag, opts, false, 42)
+	local el = self:AddElement(flag, opts, false, 38)
 	local min = tonumber(opts.Min) or 0
 	local max = tonumber(opts.Max) or 100
 	local rounding = tonumber(opts.Rounding) or 0
@@ -966,13 +966,13 @@ function Section:AddSlider(a, b)
 	self.Window:Bind(l, "TextColor3", "Text")
 	el.Label = l
 	local val = make("TextLabel", {
-		Size = UDim2.fromOffset(56, 18), Position = UDim2.new(1, -56, 0, 0),
+		Size = UDim2.fromOffset(54, 18), Position = UDim2.new(1, -60, 0, 0),
 		BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = self.Window.Palette.Text,
 	}, el.Root)
 	self.Window:Bind(val, "TextColor3", "Text")
 	local track = make("Frame", {
-		Size = UDim2.new(1, 0, 0, 4), Position = UDim2.new(0, 0, 0, 26),
+		Size = UDim2.new(1, 0, 0, 4), Position = UDim2.new(0, 0, 0, 24),
 		BackgroundColor3 = self.Window.Palette.Track, BorderSizePixel = 0,
 	}, el.Root)
 	make("UICorner", { CornerRadius = UDim.new(1, 0) }, track)
@@ -981,13 +981,13 @@ function Section:AddSlider(a, b)
 	make("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
 	self.Window:Bind(fill, "BackgroundColor3", "Accent")
 	local knob = make("Frame", {
-		Size = UDim2.fromOffset(14, 14), AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(12, 12), AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0), BackgroundColor3 = self.Window.Palette.Accent, BorderSizePixel = 0,
 	}, fill)
 	make("UICorner", { CornerRadius = UDim.new(1, 0) }, knob)
 	self.Window:Bind(knob, "BackgroundColor3", "Accent")
 	local hit = make("TextButton", {
-		Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 18),
+		Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 16),
 		BackgroundTransparency = 1, Text = "", Active = true,
 	}, el.Root)
 	el.Hit = hit
@@ -1027,7 +1027,7 @@ function Section:AddButton(opts)
 	opts = opts or {}
 	local el = setmetatable({ Window = self.Window, Type = "Button", Flag = opts.Flag or opts.Name or "ZEC_Btn_" .. self:NextOrder(), Callback = opts.Callback, Conns = {}, Disabled = opts.Disabled == true }, Element)
 	el.Root = make("TextButton", {
-		Size = UDim2.new(1, 0, 0, opts.Height or 32), BackgroundColor3 = self.Window.Palette.Button,
+		Size = UDim2.new(1, 0, 0, opts.Height or 30), BackgroundColor3 = self.Window.Palette.Button,
 		BorderSizePixel = 0, AutoButtonColor = false, LayoutOrder = self:NextOrder(),
 	}, self.Root)
 	make("UICorner", { CornerRadius = UDim.new(0, 8) }, el.Root)
