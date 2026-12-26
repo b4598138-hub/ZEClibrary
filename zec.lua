@@ -1,26 +1,23 @@
 -- ZEC Library v2.0.2
 -- Full-featured Roblox Luau dashboard UI (Rayfield Gen2 / WindUI style).
 -- Load: local ZEC = loadstring(game:HttpGet("https://raw.githubusercontent.com/YOUR_USER/ZEC/main/ZEC.lua"))()
-
 local ZEC = {}
 ZEC.Version = "2.0.2"
 print("[ZEC] Library v" .. ZEC.Version .. " loaded")
-
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TS = game:GetService("TweenService")
 local Http = game:GetService("HttpService")
 local RunS = game:GetService("RunService")
-
 ZEC.Themes = {
 	Dark = {
-		Background = Color3.fromRGB(11, 11, 11), Card = Color3.fromRGB(21, 21, 21),
-		CardBorder = Color3.fromRGB(38, 38, 38), Divider = Color3.fromRGB(38, 38, 38),
-		Button = Color3.fromRGB(36, 36, 36), ButtonHover = Color3.fromRGB(50, 50, 50),
-		TabActive = Color3.fromRGB(32, 32, 32),
-		Track = Color3.fromRGB(52, 52, 52), ToggleOff = Color3.fromRGB(60, 60, 60),
-		Text = Color3.fromRGB(242, 242, 242), Muted = Color3.fromRGB(138, 138, 138),
-		Accent = Color3.fromRGB(248, 248, 248), OnText = Color3.fromRGB(15, 15, 15),
+		Background = Color3.fromRGB(9, 9, 9), Card = Color3.fromRGB(16, 16, 16),
+		CardBorder = Color3.fromRGB(32, 32, 32), Divider = Color3.fromRGB(28, 28, 28),
+		Button = Color3.fromRGB(26, 26, 26), ButtonHover = Color3.fromRGB(38, 38, 38),
+		TabActive = Color3.fromRGB(30, 30, 30),
+		Track = Color3.fromRGB(38, 38, 38), ToggleOff = Color3.fromRGB(46, 46, 46),
+		Text = Color3.fromRGB(234, 234, 234), Muted = Color3.fromRGB(118, 118, 118),
+		Accent = Color3.fromRGB(245, 245, 245), OnText = Color3.fromRGB(15, 15, 15),
 	},
 	Midnight = {
 		Background = Color3.fromRGB(10, 12, 18), Card = Color3.fromRGB(17, 20, 29),
@@ -79,7 +76,6 @@ ZEC.Themes = {
 		Accent = Color3.fromRGB(28, 30, 34), OnText = Color3.fromRGB(255, 255, 255),
 	},
 }
-
 ZEC.Icons = {
 	farming = "▤", home = "⌂", settings = "⚙", combat = "⚔", player = "◉",
 	world = "◎", visuals = "◈", rewards = "✦", shop = "▣", keys = "⚿",
@@ -87,7 +83,6 @@ ZEC.Icons = {
 	chevron = "▾", chevronLeft = "▸", plus = "+", minus = "−", lock = "⚿",
 	zap = "⚡", shield = "⛨", target = "◎", eye = "◉", gift = "✦",
 }
-
 for name, glyph in pairs({
 	sword = "⚔", crosshair = "◎", shield = "⛨", zap = "⚡", flame = "🔥",
 	sparkles = "✦", star = "★", crown = "♛", gem = "◆", egg = "◉",
@@ -125,7 +120,6 @@ for name, glyph in pairs({
 	teleport = "⇄", portal = "◎", door = "▣", gate = "▣", key2 = "⚿",
 	color = "◐", palette = "◐", brush = "🖌", paint = "◐",
 }) do ZEC.Icons[name] = glyph end
-
 ZEC.Windows = {}
 ZEC.Events = {}
 ZEC.Locales = {
@@ -149,12 +143,10 @@ ZEC.Locales = {
 	},
 }
 ZEC.Locale = "en"
-
 local function tr(key)
 	local dict = ZEC.Locales[ZEC.Locale] or ZEC.Locales.en
 	return dict[key] or ZEC.Locales.en[key] or key
 end
-
 ZEC.Utils = {}
 function ZEC.Utils.FormatNumber(n)
 	n = tonumber(n) or 0
@@ -194,7 +186,6 @@ function ZEC.Utils.Decode(str)
 	end
 	return t
 end
-
 function ZEC:On(event, fn)
 	ZEC.Events[event] = ZEC.Events[event] or {}
 	ZEC.Events[event][#ZEC.Events[event] + 1] = fn
@@ -203,15 +194,12 @@ end
 function ZEC:Emit(event, ...)
 	for _, fn in ipairs(ZEC.Events[event] or {}) do pcall(fn, ...) end
 end
-
 local DEFAULT_ICON_URL = "https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua"
-
 local function hui()
 	local ok, root = pcall(function() return gethui and gethui() end)
 	if ok and root then return root end
 	return game:GetService("CoreGui")
 end
-
 local function make(cls, props, parent)
 	local o = Instance.new(cls)
 	for k, v in pairs(props or {}) do
@@ -220,13 +208,11 @@ local function make(cls, props, parent)
 	if parent then o.Parent = parent end
 	return o
 end
-
 local function tw(o, t, props, style, dir)
 	local anim = TS:Create(o, TweenInfo.new(t or 0.15, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
 	anim:Play()
 	return anim
 end
-
 local function parseArgs(a, b)
 	if type(a) == "table" then
 		return tostring(a.Flag or a.Name or a.Text or "ZEC_" .. math.random(1e7)), a
@@ -236,24 +222,20 @@ local function parseArgs(a, b)
 	end
 	return tostring(a), {}
 end
-
 local function roundTo(v, step)
 	if not step or step <= 0 then return v end
 	return math.floor(v / step + 0.5) * step
 end
-
 local function fmtNum(v, rounding, suffix)
 	local s = rounding and rounding > 0 and string.format("%." .. math.min(rounding, 6) .. "f", v) or tostring(math.floor(v + 0.5))
 	return suffix and (s .. tostring(suffix)) or s
 end
-
 local function cloneTheme(base, accent)
 	local t = {}
 	for k, v in pairs(base) do t[k] = v end
 	if accent then t.Accent = accent end
 	return t
 end
-
 local function resolveIcon(win, icon)
 	if not icon then return nil, nil end
 	if typeof(icon) == "string" and icon:find("^rbxasset") then return "image", icon end
@@ -263,7 +245,6 @@ local function resolveIcon(win, icon)
 	if glyph then return "text", glyph end
 	return "text", tostring(icon):sub(1, 2)
 end
-
 local Window = {}
 Window.__index = Window
 local Tab = {}
@@ -272,7 +253,6 @@ local Section = {}
 Section.__index = Section
 local Element = {}
 Element.__index = Element
-
 function Element:Set(value, silent)
 	if self.Type == "Slider" then
 		value = math.clamp(tonumber(value) or self.Min, self.Min, self.Max)
@@ -310,59 +290,47 @@ function Element:Set(value, silent)
 	end
 	return self
 end
-
 function Element:Get()
 	return self.Value
 end
-
 function Element:OnChanged(fn)
 	self.Callback = fn
 	return self
 end
-
 function Element:AddToolTip(text)
 	return self.Window:AddToolTip(self.Root, text)
 end
-
 function Element:SetTooltip(text)
 	return self:AddToolTip(text)
 end
-
 function Element:Disable(state)
 	self.Disabled = state ~= false
 	if self.Paint then pcall(self.Paint, self.Value) end
 	if self.Hit then self.Hit.Active = not self.Disabled end
 	return self
 end
-
 function Element:Enable()
 	return self:Disable(false)
 end
-
 function Element:SetDefault(value)
 	self.Default = value
 	return self
 end
-
 function Element:Reset()
 	return self:Set(self.Default ~= nil and self.Default or (self.Type == "Toggle" and false or (self.Type == "Slider" and self.Min or (self.Type == "Dropdown" and (self.Multi and {} or self.Values[1]) or ""))))
 end
-
 function Element:BindKey(cb)
 	return self.Window:OpenKeybindPicker(self, cb)
 end
-
 function Element:SetVisible(visible)
 	if self.Root then self.Root.Visible = visible == true end
 	return self
 end
-
 function Element:SetText(text)
 	if self.Label then self.Label.Text = tostring(text)
 	elseif self.Root and self.Root:IsA("TextLabel") then self.Root.Text = tostring(text) end
 	return self
 end
-
 function Element:Destroy()
 	for _, c in ipairs(self.Conns or {}) do pcall(function() c:Disconnect() end) end
 	if self.Menu then pcall(function() self.Menu:Destroy() end) end
@@ -370,64 +338,52 @@ function Element:Destroy()
 	self.Window.Elements[self.Flag] = nil
 	self.Window.Flags[self.Flag] = nil
 end
-
 function Window:Conn(sig, fn)
 	local c = sig:Connect(function(...) pcall(fn, ...) end)
 	self.Connections[#self.Connections + 1] = c
 	return c
 end
-
 function Window:Bind(o, prop, role)
 	self.Themed[#self.Themed + 1] = { o, prop, role }
 	local val = self.Palette[role]
 	if val == nil and role == "TabActive" then val = self.Palette.ButtonHover end
-	if val == nil and role == "ButtonText" then val = self.Palette.Text:Lerp(self.Palette.Muted, 0.35) end
+	if val == nil and role == "ButtonText" then val = self.Palette.Text end
 	if val ~= nil then pcall(function() o[prop] = val end) end
 	return o
 end
-
 function Window:On(event, fn)
 	self.EventHandlers[event] = self.EventHandlers[event] or {}
 	self.EventHandlers[event][#self.EventHandlers[event] + 1] = fn
 	return fn
 end
-
 function Window:Emit(event, ...)
 	for _, fn in ipairs(self.EventHandlers[event] or {}) do pcall(fn, ...) end
 end
-
 function Window:ScheduleSave()
 	if self.ConfigSaveEnabled == false or self.AutoSave == false then return end
 	self.SavePending = true
 end
-
 function Window:ClearNotifications()
 	for _, c in ipairs(self.Toasts:GetChildren()) do pcall(function() c:Destroy() end) end
 	self.ToastCount = 0
 end
-
 function Window:SetScale(scale)
 	self.Scale = math.clamp(tonumber(scale) or 1, 0.5, 1.5)
 	if self.UIScale then self.UIScale.Scale = self.Scale end
 end
-
 function Window:SetResizable(state)
 	self.Resizable = state == true
 	if self.ResizeGrip then self.ResizeGrip.Visible = self.Resizable end
 end
-
 function Window:SetDraggable(state)
 	self.Draggable = state ~= false
 end
-
 function Window:SetCornerRadius(r)
-	if self.RootCorner then self.RootCorner.CornerRadius = UDim.new(0, tonumber(r) or 12) end
+	if self.RootCorner then self.RootCorner.CornerRadius = UDim.new(0, tonumber(r) or 10) end
 end
-
 function Window:SetTransparency(t)
 	self.Root.BackgroundTransparency = math.clamp(tonumber(t) or 0, 0, 0.95)
 end
-
 function Window:SetMaxVisibleNotifications(n)
 	self.MaxNotifications = math.max(1, math.floor(tonumber(n) or 5))
 	while #self.Toasts:GetChildren() > self.MaxNotifications do
@@ -435,7 +391,6 @@ function Window:SetMaxVisibleNotifications(n)
 		pcall(function() oldest:Destroy() end)
 	end
 end
-
 function Window:CreateTheme(name, base, accent)
 	local source = ZEC.Themes[base or self.ThemeName or "Dark"] or ZEC.Themes.Dark
 	local t = {}
@@ -445,15 +400,12 @@ function Window:CreateTheme(name, base, accent)
 	ZEC:Emit("ThemeCreated", name, t)
 	return t
 end
-
 function Window:Hide()
 	self.Root.Visible = false
 end
-
 function Window:Show()
 	self.Root.Visible = true
 end
-
 function Window:OpenKeybindPicker(element, cb)
 	local listening = true
 	self:Notify({ Title = "ZEC", Content = tr("PressKey"), Duration = 3 })
@@ -469,7 +421,6 @@ function Window:OpenKeybindPicker(element, cb)
 	end)
 	return conn
 end
-
 function Window:SaveConfig()
 	local data = {}
 	for flag, val in pairs(self.Flags) do
@@ -485,7 +436,6 @@ function Window:SaveConfig()
 		writefile(self.ConfigFile, Http:JSONEncode(data))
 	end)
 end
-
 function Window:LoadConfig()
 	local ok = pcall(function()
 		if not isfile(self.ConfigFile) then return end
@@ -512,13 +462,11 @@ function Window:LoadConfig()
 	end)
 	return ok
 end
-
 function Window:DeleteConfig()
 	return pcall(function()
 		if isfile(self.ConfigFile) then delfile(self.ConfigFile) end
 	end)
 end
-
 function Window:SetTheme(name)
 	local theme = ZEC.Themes[name]
 	if not theme then return end
@@ -528,40 +476,33 @@ function Window:SetTheme(name)
 		local o = item[1]
 		local val = self.Palette[item[3]]
 		if val == nil and item[3] == "TabActive" then val = self.Palette.ButtonHover end
-		if val == nil and item[3] == "ButtonText" then val = self.Palette.Text:Lerp(self.Palette.Muted, 0.35) end
+		if val == nil and item[3] == "ButtonText" then val = self.Palette.Text end
 		if o and o.Parent and val ~= nil then pcall(function() o[item[2]] = val end) end
 	end
 end
-
 function Window:SetAccent(color)
 	self.CustomAccent = typeof(color) == "Color3" and color or nil
 	self:SetTheme(self.ThemeName or "Dark")
 end
-
 function Window:SetTitle(text)
 	if self.TitleLabel then self.TitleLabel.Text = tostring(text) end
 end
-
 function Window:SetSubtitle(text)
 	if self.SubtitleLabel then self.SubtitleLabel.Text = string.upper(tostring(text)) end
 end
-
 function Window:SetToggleKeybind(key)
 	self.ToggleKey = key or Enum.KeyCode.RightControl
 end
-
 function Window:Toggle(force)
 	local v = force == nil and not self.Root.Visible or force
 	self.Root.Visible = v
 	return v
 end
-
 function Window:Minimize()
 	self.Minimized = not self.Minimized
 	tw(self.Root, 0.2, { Size = self.Minimized and UDim2.fromOffset(self.Size.X, 66) or UDim2.fromOffset(self.Size.X, self.Size.Y) })
 	if self.Body then self.Body.Visible = not self.Minimized end
 end
-
 function Window:CloseOverlay()
 	if self.OverlayMenu then
 		pcall(function() self.OverlayMenu:Destroy() end)
@@ -573,7 +514,6 @@ function Window:CloseOverlay()
 	end
 	if self.ClickOut then self.ClickOut.Visible = false end
 end
-
 function Window:AddToolTip(adornee, text)
 	if not adornee then return nil end
 	local conns = {}
@@ -613,7 +553,6 @@ function Window:AddToolTip(adornee, text)
 	conns[#conns + 1] = self:Conn(adornee.AncestryChanged, hide)
 	return conns
 end
-
 function Window:Notify(opts)
 	opts = opts or {}
 	self:SetMaxVisibleNotifications(self.MaxNotifications or 5)
@@ -675,7 +614,6 @@ function Window:Notify(opts)
 	tw(progress, dur, { Size = UDim2.new(0, 0, 0, 2) }, Enum.EasingStyle.Linear)
 	task.delay(dur, dismiss)
 end
-
 function Window:Dialog(opts)
 	opts = opts or {}
 	self:CloseOverlay()
@@ -716,7 +654,6 @@ function Window:Dialog(opts)
 	end
 	return dim
 end
-
 function Window:Confirm(title, content, onYes)
 	return self:Dialog({
 		Title = title,
@@ -727,46 +664,42 @@ function Window:Confirm(title, content, onYes)
 		},
 	})
 end
-
 function Window:SetKey(key)
 	return pcall(function()
 		writefile(tostring(self.KeySettings and self.KeySettings.FileName or "ZEC_Key") .. ".txt", tostring(key))
 	end)
 end
-
 function Window:GetFlag(flag)
 	return self.Flags[flag]
 end
-
 function Window:SetFlag(flag, value)
 	local el = self.Elements[flag]
 	if el then return el:Set(value) end
 	self.Flags[flag] = value
 	return self
 end
-
 function Window:SelectTab(tab)
 	for _, t in ipairs(self.Tabs) do
 		local active = t == tab
 		t.Page.Visible = active
 		t.Button.BackgroundTransparency = active and 0 or 1
 		t.Button.BackgroundColor3 = active and (self.Palette.TabActive or self.Palette.ButtonHover) or self.Palette.Button
+		if t.Stroke then t.Stroke.Transparency = active and 0 or 1 end
 		if t.Label then t.Label.TextColor3 = active and self.Palette.Text or self.Palette.Muted end
 		if t.IconLabel then
 			if t.IconKind == "image" then t.IconLabel.ImageColor3 = active and self.Palette.Text or self.Palette.Muted
 			else t.IconLabel.TextColor3 = active and self.Palette.Text or self.Palette.Muted end
 		end
-		if t.Bar then t.Bar.Visible = active t.Bar.BackgroundColor3 = self.Palette.Accent end
+		if t.Bar then t.Bar.Visible = false t.Bar.BackgroundColor3 = self.Palette.Accent end
 	end
 	self.ActiveTab = tab
 end
-
 local function makeCard(win, parent, title, order)
 	local card = make("Frame", {
 		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = win.Palette.Card, BorderSizePixel = 0, LayoutOrder = order or 1,
 	}, parent)
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, card)
+	make("UICorner", { CornerRadius = UDim.new(0, 8) }, card)
 	local st = make("UIStroke", { Thickness = 1 }, card)
 	win:Bind(card, "BackgroundColor3", "Card")
 	win:Bind(st, "Color", "CardBorder")
@@ -782,20 +715,20 @@ local function makeCard(win, parent, title, order)
 	end
 	return card
 end
-
 function Window:AddTab(opts)
 	opts = opts or {}
 	local tab = setmetatable({
 		Window = self, Name = tostring(opts.Name or opts.Text or "Tab"),
 		Icon = opts.Icon, Left = {}, Right = {}, Sections = {},
 	}, Tab)
-
 	local btn = make("Frame", {
 		Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = self.Palette.TabActive or self.Palette.ButtonHover,
 		BackgroundTransparency = 1, BorderSizePixel = 0,
 	}, self.TabList)
 	self:Bind(btn, "BackgroundColor3", "TabActive")
 	make("UICorner", { CornerRadius = UDim.new(0, 8) }, btn)
+	local tabStroke = make("UIStroke", { Thickness = 1, Transparency = 1, Color = self.Palette.CardBorder }, btn)
+	self:Bind(tabStroke, "Color", "CardBorder")
 	local bar = make("Frame", { Size = UDim2.fromOffset(3, 18), BackgroundColor3 = self.Palette.Accent, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Visible = false }, btn)
 	self:Bind(bar, "BackgroundColor3", "Accent")
 	local kind, glyph = resolveIcon(self, opts.Icon)
@@ -823,7 +756,6 @@ function Window:AddTab(opts)
 	self:Conn(hit.MouseEnter, function() if self.ActiveTab ~= tab then tw(btn, 0.12, { BackgroundTransparency = 0.55 }) end end)
 	self:Conn(hit.MouseLeave, function() if self.ActiveTab ~= tab then tw(btn, 0.12, { BackgroundTransparency = 1 }) end end)
 	if opts.Tooltip then self:AddToolTip(btn, opts.Tooltip) end
-
 	local page = make("ScrollingFrame", {
 		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 3, CanvasSize = UDim2.new(),
@@ -838,49 +770,40 @@ function Window:AddTab(opts)
 	make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, leftCol)
 	local rightCol = make("Frame", { Size = UDim2.new(0.5, -5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2 }, cols)
 	make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, rightCol)
-
-	tab.Button, tab.Label, tab.IconLabel, tab.IconKind, tab.Bar, tab.Page = btn, label, iconLabel, kind, bar, page
+	tab.Button, tab.Label, tab.IconLabel, tab.IconKind, tab.Bar, tab.Page, tab.Stroke = btn, label, iconLabel, kind, bar, page, tabStroke
 	tab.LeftCol, tab.RightCol = leftCol, rightCol
 	self.Tabs[#self.Tabs + 1] = tab
 	if #self.Tabs == 1 then self:SelectTab(tab) end
 	return tab
 end
-
 Window.CreateTab = Window.AddTab
 Window.AddSection = Window.AddTab
-
 function Tab:Select()
 	return self.Window:SelectTab(self)
 end
-
 function Tab:AddLeftGroupbox(title)
 	local g = setmetatable({ Window = self.Window, Tab = self, Column = self.LeftCol, Title = title, Order = 0 }, Section)
 	g.Root = makeCard(self.Window, self.LeftCol, title, #self.Left + 1)
 	self.Left[#self.Left + 1] = g
 	return g
 end
-
 function Tab:AddRightGroupbox(title)
 	local g = setmetatable({ Window = self.Window, Tab = self, Column = self.RightCol, Title = title, Order = 0 }, Section)
 	g.Root = makeCard(self.Window, self.RightCol, title, #self.Right + 1)
 	self.Right[#self.Right + 1] = g
 	return g
 end
-
 Tab.AddGroupbox = Tab.AddLeftGroupbox
 Tab.CreateSection = Tab.AddLeftGroupbox
 Tab.CreateSectionLeft = Tab.AddLeftGroupbox
 Tab.CreateSectionRight = Tab.AddRightGroupbox
-
 function Tab:AddDivider()
 	return self:AddLeftGroupbox():AddDivider()
 end
-
 function Section:NextOrder()
 	self.Order = self.Order + 1
 	return self.Order
 end
-
 function Section:AddElement(flag, opts, withLabel, height)
 	local el = setmetatable({
 		Window = self.Window, Type = opts.Type, Flag = flag,
@@ -906,12 +829,10 @@ function Section:AddElement(flag, opts, withLabel, height)
 	if self.Window.ContextMenuEnabled then self.Window:BindContextMenu(el) end
 	return el
 end
-
 local function dimElement(el, alpha)
 	if el.Label then el.Label.TextTransparency = alpha end
 	if el.Root and el.Root:IsA("TextLabel") then el.Root.TextTransparency = alpha end
 end
-
 function Section:AddToggle(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "Toggle"
@@ -947,7 +868,6 @@ function Section:AddToggle(a, b)
 	el:Set(opts.Default == true, true)
 	return el
 end
-
 function Section:AddSlider(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "Slider"
@@ -1022,7 +942,6 @@ function Section:AddSlider(a, b)
 	el:Set(tonumber(opts.Default) or min, true)
 	return el
 end
-
 function Section:AddButton(opts)
 	opts = opts or {}
 	local el = setmetatable({ Window = self.Window, Type = "Button", Flag = opts.Flag or opts.Name or "ZEC_Btn_" .. self:NextOrder(), Callback = opts.Callback, Conns = {}, Disabled = opts.Disabled == true }, Element)
@@ -1074,7 +993,6 @@ function Section:AddButton(opts)
 	el.Paint()
 	return el
 end
-
 function Section:AddInput(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "Input"
@@ -1109,9 +1027,7 @@ function Section:AddInput(a, b)
 	el:Set(tostring(opts.Default or ""), true)
 	return el
 end
-
 Section.AddTextbox = Section.AddInput
-
 function Section:AddDropdown(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "Dropdown"
@@ -1141,14 +1057,12 @@ function Section:AddDropdown(a, b)
 	self.Window:Bind(btn, "TextColor3", "Text")
 	self.Window:Bind(st, "Color", "CardBorder")
 	el.Hit = btn
-
 	local function labelFor()
 		if el.Multi then
 			return #current == 0 and "None" or (#current == 1 and tostring(current[1]) or (#current .. " selected")) .. "  v"
 		end
 		return tostring(current) .. "  v"
 	end
-
 	local menu, searchBox, optionButtons
 	local function rebuild()
 		if not menu then return end
@@ -1189,7 +1103,6 @@ function Section:AddDropdown(a, b)
 		end
 		menu.Size = UDim2.new(1, 0, 0, math.min(n * 30 + (searchBox and 40 or 0) + 8, 210))
 	end
-
 	local function open()
 		if el.Disabled then return end
 		self.Window:CloseOverlay()
@@ -1231,7 +1144,6 @@ function Section:AddDropdown(a, b)
 		self.Window.OverlayMenu = overlay
 		rebuild()
 	end
-
 	el.Paint = function(v)
 		current = v
 		btn.Text = labelFor()
@@ -1264,7 +1176,6 @@ function Section:AddDropdown(a, b)
 	el:Set(current, true)
 	return el
 end
-
 function Section:AddKeybind(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "Keybind"
@@ -1314,7 +1225,6 @@ function Section:AddKeybind(a, b)
 	el:Set(opts.Default or Enum.KeyCode.RightControl, true)
 	return el
 end
-
 function Section:AddColorPicker(a, b)
 	local flag, opts = parseArgs(a, b)
 	opts.Type = "ColorPicker"
@@ -1419,7 +1329,6 @@ function Section:AddColorPicker(a, b)
 	el:Set(opts.Default or Color3.new(1, 1, 1), true)
 	return el
 end
-
 function Section:AddLabel(text, opts)
 	opts = opts or {}
 	local el = setmetatable({ Window = self.Window, Type = "Label", Flag = opts.Flag or "ZEC_Lbl_" .. self:NextOrder(), Conns = {} }, Element)
@@ -1435,7 +1344,6 @@ function Section:AddLabel(text, opts)
 	el.Paint = function(v) l.Text = tostring(v) end
 	return el
 end
-
 function Section:AddParagraph(opts)
 	opts = type(opts) == "table" and opts or { Title = tostring(opts), Content = "" }
 	local el = setmetatable({ Window = self.Window, Type = "Paragraph", Flag = opts.Flag or "ZEC_Para_" .. self:NextOrder(), Conns = {} }, Element)
@@ -1450,7 +1358,6 @@ function Section:AddParagraph(opts)
 	el.SetContent = function(s) c.Text = tostring(s) end
 	return el
 end
-
 function Section:AddDivider()
 	local el = setmetatable({ Window = self.Window, Type = "Divider", Flag = "ZEC_Div_" .. self:NextOrder(), Conns = {} }, Element)
 	local f = make("Frame", { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = self.Window.Palette.Divider, BorderSizePixel = 0, LayoutOrder = self:NextOrder() }, self.Root)
@@ -1459,7 +1366,6 @@ function Section:AddDivider()
 	el.Root = f
 	return el
 end
-
 function Section:AddSection(title)
 	local sub = setmetatable({ Window = self.Window, Order = 0, Root = make("Frame", {
 		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
@@ -1483,7 +1389,6 @@ function Section:AddSection(title)
 	sub.Root = body
 	return sub
 end
-
 Section.CreateToggle = Section.AddToggle
 Section.CreateSlider = Section.AddSlider
 Section.CreateButton = Section.AddButton
@@ -1497,7 +1402,6 @@ Section.CreateParagraph = Section.AddParagraph
 Section.CreateDivider = Section.AddDivider
 Section.CreateSection = Section.AddSection
 Section.AddToolTip = function(self, text) return self.Window:AddToolTip(self.Root, text) end
-
 function Window:SetBackground(image)
 	if self.BackgroundImage then
 		pcall(function() self.BackgroundImage:Destroy() end)
@@ -1515,7 +1419,6 @@ function Window:SetBackground(image)
 		if bg.Parent then bg.Visible = self.Root.Visible end
 	end)
 end
-
 function Window:SetBlur(enable)
 	if self.BlurEffect then
 		pcall(function() self.BlurEffect:Destroy() end)
@@ -1528,7 +1431,6 @@ function Window:SetBlur(enable)
 	self.BlurEffect = blur
 	self.Instances[#self.Instances + 1] = blur
 end
-
 function Window:AddSettingsTab(opts)
 	opts = opts or {}
 	local tab = self:AddTab({ Name = opts.Name or "Settings", Icon = opts.Icon or "settings" })
@@ -1596,7 +1498,6 @@ function Window:AddSettingsTab(opts)
 	})
 	return tab
 end
-
 function Window:ShowElementMenu(el)
 	if not el or not self.ContextMenuEnabled then return end
 	self:CloseOverlay()
@@ -1637,14 +1538,12 @@ function Window:ShowElementMenu(el)
 		self:Conn(b.MouseLeave, function() tw(b, 0.1, { BackgroundTransparency = 1 }) end)
 	end
 end
-
 function Window:BindContextMenu(el)
 	if not el.Root or not el.Root.InputBegan then return end
 	self:Conn(el.Root.InputBegan, function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton2 then self:ShowElementMenu(el) end
 	end)
 end
-
 function Window:AddSearchBar()
 	local searchKey = Enum.KeyCode.K
 	local function openSearch()
@@ -1718,7 +1617,6 @@ function Window:AddSearchBar()
 		if (ctrl and input.KeyCode == searchKey) or input.KeyCode == Enum.KeyCode.Slash then openSearch() end
 	end)
 end
-
 function Window:AddTitlebarButtons()
 	local holder = make("Frame", { Size = UDim2.fromOffset(64, 16), Position = UDim2.new(1, -70, 0, 12), BackgroundTransparency = 1 }, self.Root)
 	local specs = {
@@ -1743,7 +1641,6 @@ function Window:AddTitlebarButtons()
 		self:Conn(b.MouseButton1Click, s.fn)
 	end
 end
-
 function Window:AddWatermark()
 	local wm = make("TextLabel", {
 		Size = UDim2.fromOffset(220, 22), AnchorPoint = Vector2.new(1, 1),
@@ -1765,7 +1662,6 @@ function Window:AddWatermark()
 		if wm.Parent then wm.Text = string.format("ZEC v%s · %s · %d FPS", ZEC.Version, tostring(game.Name), fps) end
 	end)
 end
-
 function Window:AddConfigManager(opts)
 	opts = opts or {}
 	local tab = self:AddTab({ Name = opts.Name or "Configs", Icon = opts.Icon or "save" })
@@ -1830,7 +1726,6 @@ function Window:AddConfigManager(opts)
 	end })
 	return tab
 end
-
 function Window:Unload()
 	self.Unloaded = true
 	for _, c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
@@ -1842,11 +1737,9 @@ function Window:Unload()
 	table.clear(self.Elements)
 	table.clear(self.Tabs)
 end
-
 Window.Destroy = Window.Unload
 Window.ForceNotification = Window.Notify
 Window.AddKeybind = function(self, opts) return self.Root end
-
 local function buildKeySystem(win)
 	local ks = win.KeySettings or {}
 	local overlay = win.Overlay
@@ -1920,7 +1813,6 @@ local function buildKeySystem(win)
 	win:Bind(submit, "TextColor3", "Text")
 	local status = make("TextLabel", { Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Text = "", Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = win.Palette.Muted, LayoutOrder = rowOrder + 2 }, card)
 	win:Bind(status, "TextColor3", "Muted")
-
 	local function accept(key)
 		win.KeyVerified = true
 		ZEC.KeyVerified = true
@@ -1930,7 +1822,6 @@ local function buildKeySystem(win)
 		pcall(function() dim:Destroy() end)
 		win.Root.Visible = true
 	end
-
 	local function verify()
 		local key = box.Text
 		local valid = ks.Key or {}
@@ -1946,7 +1837,6 @@ local function buildKeySystem(win)
 		tw(box, 0.15, { Position = UDim2.new(0, -4, 0, 0) })
 		task.delay(0.12, function() if box.Parent then tw(box, 0.15, { Position = UDim2.new() }) end end)
 	end
-
 	win:Conn(submit.MouseButton1Click, verify)
 	win:Conn(box.FocusLost, function(enter) if enter then verify() end end)
 	if ks.SaveKey ~= false then
@@ -1959,7 +1849,6 @@ local function buildKeySystem(win)
 	end
 	return dim
 end
-
 function ZEC:CreateWindow(opts)
 	opts = opts or {}
 	if self.CurrentWindow and not self.CurrentWindow.Unloaded then pcall(function() self.CurrentWindow:Unload() end) end
@@ -1979,13 +1868,11 @@ function ZEC:CreateWindow(opts)
 	}, Window)
 	self.CurrentWindow = win
 	self.Flags = win.Flags
-
 	if opts.IconLib then
 		local url = opts.IconLib == true and DEFAULT_ICON_URL or tostring(opts.IconLib)
 		local ok, lib = pcall(function() return loadstring(game:HttpGet(url))() end)
 		if ok and type(lib) == "table" then win.IconTable = lib end
 	end
-
 	local gui = make("ScreenGui", { Name = "ZEC_Hub", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, hui())
 	win.Gui = gui
 	win.Instances[#win.Instances + 1] = gui
@@ -1993,7 +1880,6 @@ function ZEC:CreateWindow(opts)
 	win.OverlayGui = overlayGui
 	win.Instances[#win.Instances + 1] = overlayGui
 	win.Overlay = overlayGui
-
 	local root = make("Frame", {
 		Size = UDim2.fromOffset(win.Size.X, win.Size.Y), AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = win.Palette.Background,
@@ -2003,16 +1889,14 @@ function ZEC:CreateWindow(opts)
 	local rootStroke = make("UIStroke", { Thickness = 1 }, root)
 	win:Bind(root, "BackgroundColor3", "Background")
 	win:Bind(rootStroke, "Color", "CardBorder")
-	win.RootCorner = make("UICorner", { CornerRadius = UDim.new(0, opts.CornerRadius or 12) }, root)
+	win.RootCorner = make("UICorner", { CornerRadius = UDim.new(0, opts.CornerRadius or 10) }, root)
 	win.UIScale = make("UIScale", { Scale = 1 }, root)
 	if opts.Transparency then root.BackgroundTransparency = opts.Transparency end
 	if opts.Background then win:SetBackground(opts.Background) end
 	if opts.Blur then win:SetBlur(true) end
-
 	local sidebar = make("Frame", { Size = UDim2.new(0, 155, 1, 0), BackgroundTransparency = 1 }, root)
 	local divider = make("Frame", { Size = UDim2.fromOffset(1, 0), Position = UDim2.new(0, 155, 0, 0), BackgroundColor3 = win.Palette.Divider, BorderSizePixel = 0 }, root)
 	win:Bind(divider, "BackgroundColor3", "Divider")
-
 	local logo = make("TextLabel", {
 		Size = UDim2.new(1, -24, 0, 52), Position = UDim2.fromOffset(12, 6),
 		BackgroundTransparency = 1, Text = tostring(opts.Logo or opts.Name or "ZEC"),
@@ -2029,7 +1913,6 @@ function ZEC:CreateWindow(opts)
 	}, sidebar)
 	win:Bind(subtitle, "TextColor3", "Muted")
 	win.SubtitleLabel = subtitle
-
 	local tabList = make("ScrollingFrame", {
 		Size = UDim2.new(1, -20, 1, -90), Position = UDim2.fromOffset(10, 82),
 		BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
@@ -2037,19 +1920,15 @@ function ZEC:CreateWindow(opts)
 	}, sidebar)
 	make("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, tabList)
 	win.TabList = tabList
-
 	local pages = make("Frame", { Size = UDim2.new(1, -165, 1, 0), Position = UDim2.fromOffset(165, 0), BackgroundTransparency = 1 }, root)
 	win.Pages = pages
 	win.Body = pages
-
 	local toasts = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 18), Size = UDim2.fromOffset(280, 400), BackgroundTransparency = 1 }, overlayGui)
 	make("UIListLayout", { Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }, toasts)
 	win.Toasts = toasts
-
 	local clickOut = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 100, Visible = false }, overlayGui)
 	win.ClickOut = clickOut
 	win:Conn(clickOut.MouseButton1Click, function() win:CloseOverlay() end)
-
 	if opts.MobileButton ~= false then
 		local mob = make("TextButton", {
 			Name = "ZEC_Mobile", Size = UDim2.fromOffset(44, 44), Position = UDim2.new(1, -60, 0.35, 0),
@@ -2065,7 +1944,6 @@ function ZEC:CreateWindow(opts)
 		win:Conn(mob.MouseButton1Click, function() win:Toggle() end)
 		win:Conn(RunS.RenderStepped, function() mob.Visible = UIS.TouchEnabled and not UIS.KeyboardEnabled end)
 	end
-
 	local dragging, dragStart, dragFrom
 	if opts.Draggable ~= false then
 		win:Conn(sidebar.InputBegan, function(input)
@@ -2083,19 +1961,16 @@ function ZEC:CreateWindow(opts)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
 		end)
 	end
-
 	win:Conn(UIS.InputBegan, function(input, gp)
 		if gp or UIS:GetFocusedTextBox() then return end
 		if input.KeyCode == win.ToggleKey then win:Toggle()
 		elseif input.KeyCode == Enum.KeyCode.Escape then win:CloseOverlay() end
 	end)
-
 	if opts.IntroEnabled ~= false then
 		root.Size = UDim2.fromOffset(win.Size.X * 0.94, win.Size.Y * 0.94)
 		root.BackgroundTransparency = 1
 		tw(root, 0.25, { Size = UDim2.fromOffset(win.Size.X, win.Size.Y), BackgroundTransparency = opts.Transparency or 0 }, Enum.EasingStyle.Back)
 	end
-
 	if win.ConfigSaveEnabled then win:LoadConfig() end
 	win:Conn(RunS.RenderStepped, function()
 		if win.SavePending then
@@ -2103,7 +1978,6 @@ function ZEC:CreateWindow(opts)
 			win:SaveConfig()
 		end
 	end)
-
 	ZEC.Windows[#ZEC.Windows + 1] = win
 	if opts.ContextMenu ~= false then win.ContextMenuEnabled = true end
 	if opts.WindowButtons then win:AddTitlebarButtons() end
@@ -2118,19 +1992,15 @@ function ZEC:CreateWindow(opts)
 	if opts.Callback then pcall(opts.Callback, win) end
 	return win
 end
-
 ZEC.CreateWindow = ZEC.CreateWindow
 ZEC.Window = ZEC.CreateWindow
 ZEC.New = ZEC.CreateWindow
-
 function ZEC:Notify(opts)
 	if self.CurrentWindow then return self.CurrentWindow:Notify(opts) end
 end
-
 function ZEC:SetTheme(name)
 	if ZEC.Themes[name] and self.CurrentWindow then self.CurrentWindow:SetTheme(name) end
 end
-
 function ZEC:UnloadAll()
 	for i = #ZEC.Windows, 1, -1 do
 		local w = ZEC.Windows[i]
@@ -2139,15 +2009,12 @@ function ZEC:UnloadAll()
 	table.clear(ZEC.Windows)
 	self.CurrentWindow = nil
 end
-
 function ZEC:NotifyAll(opts)
 	for _, w in ipairs(ZEC.Windows) do
 		if w and not w.Unloaded then pcall(function() w:Notify(opts) end) end
 	end
 end
-
 function ZEC:SetLocale(code)
 	if ZEC.Locales[code] then ZEC.Locale = code end
 end
-
 return ZEC
