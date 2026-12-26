@@ -219,6 +219,7 @@ DemoRight:AddButton({
 })
 
 Window:AddSettingsTab()
+Window:SelectTab(Tab)
 
 Window:Notify({
 	Title = "ZEC",
