@@ -13,11 +13,12 @@ local RunS = game:GetService("RunService")
 
 ZEC.Themes = {
 	Dark = {
-		Background = Color3.fromRGB(12, 12, 12), Card = Color3.fromRGB(19, 19, 19),
+		Background = Color3.fromRGB(11, 11, 11), Card = Color3.fromRGB(20, 20, 20),
 		CardBorder = Color3.fromRGB(36, 36, 36), Divider = Color3.fromRGB(36, 36, 36),
-		Button = Color3.fromRGB(34, 34, 34), ButtonHover = Color3.fromRGB(48, 48, 48),
-		Track = Color3.fromRGB(48, 48, 48), ToggleOff = Color3.fromRGB(58, 58, 58),
-		Text = Color3.fromRGB(235, 235, 235), Muted = Color3.fromRGB(120, 120, 120),
+		Button = Color3.fromRGB(35, 35, 35), ButtonHover = Color3.fromRGB(48, 48, 48),
+		TabActive = Color3.fromRGB(30, 30, 30),
+		Track = Color3.fromRGB(50, 50, 50), ToggleOff = Color3.fromRGB(58, 58, 58),
+		Text = Color3.fromRGB(236, 236, 236), Muted = Color3.fromRGB(122, 122, 122),
 		Accent = Color3.fromRGB(245, 245, 245), OnText = Color3.fromRGB(15, 15, 15),
 	},
 	Midnight = {
@@ -377,7 +378,10 @@ end
 
 function Window:Bind(o, prop, role)
 	self.Themed[#self.Themed + 1] = { o, prop, role }
-	if self.Palette[role] ~= nil then pcall(function() o[prop] = self.Palette[role] end) end
+	local val = self.Palette[role]
+	if val == nil and role == "TabActive" then val = self.Palette.ButtonHover end
+	if val == nil and role == "ButtonText" then val = self.Palette.Text:Lerp(self.Palette.Muted, 0.35) end
+	if val ~= nil then pcall(function() o[prop] = val end) end
 	return o
 end
 
@@ -521,7 +525,10 @@ function Window:SetTheme(name)
 	self.Palette = self.CustomAccent and cloneTheme(theme, self.CustomAccent) or theme
 	for _, item in ipairs(self.Themed) do
 		local o = item[1]
-		if o and o.Parent then pcall(function() o[item[2]] = self.Palette[item[3]] end) end
+		local val = self.Palette[item[3]]
+		if val == nil and item[3] == "TabActive" then val = self.Palette.ButtonHover end
+		if val == nil and item[3] == "ButtonText" then val = self.Palette.Text:Lerp(self.Palette.Muted, 0.35) end
+		if o and o.Parent and val ~= nil then pcall(function() o[item[2]] = val end) end
 	end
 end
 
@@ -742,6 +749,7 @@ function Window:SelectTab(tab)
 		local active = t == tab
 		t.Page.Visible = active
 		t.Button.BackgroundTransparency = active and 0 or 1
+		t.Button.BackgroundColor3 = active and (self.Palette.TabActive or self.Palette.ButtonHover) or self.Palette.Button
 		if t.Label then t.Label.TextColor3 = active and self.Palette.Text or self.Palette.Muted end
 		if t.IconLabel then
 			if t.IconKind == "image" then t.IconLabel.ImageColor3 = active and self.Palette.Text or self.Palette.Muted
@@ -781,7 +789,11 @@ function Window:AddTab(opts)
 		Icon = opts.Icon, Left = {}, Right = {}, Sections = {},
 	}, Tab)
 
-	local btn = make("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1, BorderSizePixel = 0 }, self.TabList)
+	local btn = make("Frame", {
+		Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = self.Palette.TabActive or self.Palette.ButtonHover,
+		BackgroundTransparency = 1, BorderSizePixel = 0,
+	}, self.TabList)
+	self:Bind(btn, "BackgroundColor3", "TabActive")
 	make("UICorner", { CornerRadius = UDim.new(0, 8) }, btn)
 	local bar = make("Frame", { Size = UDim2.fromOffset(3, 18), BackgroundColor3 = self.Palette.CardBorder, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0) }, btn)
 	self:Bind(bar, "BackgroundColor3", "Accent")
@@ -1025,7 +1037,7 @@ function Section:AddButton(opts)
 		BackgroundTransparency = 1, Text = tostring(opts.Text or opts.Name or "Button"),
 		Font = Enum.Font.GothamMedium, TextSize = 13, TextColor3 = self.Window.Palette.Text,
 	}, el.Root)
-	self.Window:Bind(label, "TextColor3", "Text")
+	self.Window:Bind(label, "TextColor3", "ButtonText")
 	el.Label = label
 	if kind then
 		local ic = make(kind == "image" and "ImageLabel" or "TextLabel", {
@@ -1128,9 +1140,9 @@ function Section:AddDropdown(a, b)
 
 	local function labelFor()
 		if el.Multi then
-			return #current == 0 and "None" or (#current == 1 and tostring(current[1]) or (#current .. " selected")) .. "  ▾"
+			return #current == 0 and "None" or (#current == 1 and tostring(current[1]) or (#current .. " selected")) .. "  v"
 		end
-		return tostring(current) .. "  ▾"
+		return tostring(current) .. "  v"
 	end
 
 	local menu, searchBox, optionButtons
@@ -1451,7 +1463,7 @@ function Section:AddSection(title)
 	}, self.Root) }, Section)
 	make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, sub.Root)
 	local header = make("TextButton", {
-		Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Text = (title or "Section") .. "  ▾",
+		Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Text = (title or "Section") .. "  v",
 		Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = self.Window.Palette.Muted, LayoutOrder = 0,
 	}, sub.Root)
@@ -1462,7 +1474,7 @@ function Section:AddSection(title)
 	self.Window:Conn(header.MouseButton1Click, function()
 		open = not open
 		body.Visible = open
-		header.Text = (title or "Section") .. (open and "  ▾" or "  ▸")
+		header.Text = (title or "Section") .. (open and "  v" or "  >")
 	end)
 	sub.Root = body
 	return sub
