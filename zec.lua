@@ -1,9 +1,10 @@
--- ZEC Library v2.0.0
+-- ZEC Library v2.0.1
 -- Full-featured Roblox Luau dashboard UI (Rayfield Gen2 / WindUI style).
 -- Load: local ZEC = loadstring(game:HttpGet("https://raw.githubusercontent.com/YOUR_USER/ZEC/main/ZEC.lua"))()
 
 local ZEC = {}
-ZEC.Version = "2.0.0"
+ZEC.Version = "2.0.1"
+print("[ZEC] Library v" .. ZEC.Version .. " loaded")
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -304,8 +305,8 @@ function Element:Set(value, silent)
 	if not silent then
 		if self.Callback then pcall(self.Callback, value) end
 		self.Window:ScheduleSave()
-		self.Window:Emit("FlagChanged", self.Flag, value, old)
-		ZEC:Emit("FlagChanged", self.Flag, value, old, self.Window)
+		if self.Window.EventHandlers then self.Window:Emit("FlagChanged", self.Flag, value, old) end
+		if ZEC.Events then ZEC:Emit("FlagChanged", self.Flag, value, old, self.Window) end
 	end
 	return self
 end
@@ -957,7 +958,7 @@ function Section:AddSlider(a, b)
 	local step = tonumber(opts.Step) or (rounding > 0 and 10 ^ (-rounding) or 1)
 	el.Min, el.Max, el.Step = min, max, step
 	local l = make("TextLabel", {
-		Size = UDim2.new(1, -66, 0, 18), BackgroundTransparency = 1,
+		Size = UDim2.new(1, -62, 0, 18), BackgroundTransparency = 1,
 		Text = tostring(opts.Text or opts.Name or flag), Font = Enum.Font.GothamMedium, TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 		TextColor3 = self.Window.Palette.Text,
@@ -965,7 +966,7 @@ function Section:AddSlider(a, b)
 	self.Window:Bind(l, "TextColor3", "Text")
 	el.Label = l
 	local val = make("TextLabel", {
-		Size = UDim2.fromOffset(62, 18), Position = UDim2.new(1, -62, 0, 0),
+		Size = UDim2.fromOffset(56, 18), Position = UDim2.new(1, -56, 0, 0),
 		BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = self.Window.Palette.Text,
 	}, el.Root)
@@ -987,7 +988,7 @@ function Section:AddSlider(a, b)
 	self.Window:Bind(knob, "BackgroundColor3", "Accent")
 	local hit = make("TextButton", {
 		Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 18),
-		BackgroundTransparency = 1, Text = "", Active = not el.Disabled,
+		BackgroundTransparency = 1, Text = "", Active = true,
 	}, el.Root)
 	el.Hit = hit
 	el.Paint = function(v)
@@ -1008,6 +1009,9 @@ function Section:AddSlider(a, b)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = true apply(input.Position.X) end
 	end)
 	el.Conns[#el.Conns + 1] = self.Window:Conn(UIS.InputChanged, function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then apply(input.Position.X) end
+	end)
+	el.Conns[#el.Conns + 1] = self.Window:Conn(hit.InputChanged, function(input)
 		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then apply(input.Position.X) end
 	end)
 	el.Conns[#el.Conns + 1] = self.Window:Conn(UIS.InputEnded, function(input)
